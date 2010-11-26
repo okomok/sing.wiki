@@ -84,7 +84,7 @@ When a metamethod invocation depends on enclosing metamethod parameters, we say 
     class foo[b <: sing.Boolean] {
         type bar = b#not
     }
-    
+
 ```
 
 `bar` is metadependent.
@@ -94,7 +94,7 @@ When a metamethod invocation depends on enclosing metamethod parameters, we say 
     class wow[b <: sing.Boolean] {
         type buz = sing.`true`#not
     }
-    
+
 ```
 
 `buz` is not metadependent.
@@ -109,7 +109,7 @@ The polymorphic-method shall return a type which is the same as metamethod invoc
 
      def foo[b <: sing.Boolean, c <: sing.Boolean](b: b, c: c): foo[b, c] = b.equal(c)
     type foo[b <: sing.Boolean, c <: sing.Boolean] = b#equal[c]
-    
+
 ```
 
 Now `foo` invokes `equal`, which is a singmethod, too.
@@ -127,7 +127,7 @@ First, you might describe it in the runtime world:
 ```scala
 
     def myIf[T](b: scala.Boolean, _then: => T, _else: => T): T
-    
+
 ```
 
 This is a polymorphic-method(aka generics).
@@ -137,7 +137,7 @@ Second, you might port it into the compile-time world.
 ```scala
 
     type metaIf[T, b <: sing.Boolean, _then <: T, _else <: T] <: T // ???
-    
+
 ```
 
 This is considered as generics in the compile-time world.
@@ -204,7 +204,7 @@ Without compile-time generics, we need a way to downcast, in other words,
         type asBoolean = `true`
         // ...
     }
-    
+
 ```
 
 Though compile-time `isInstanceOf` is feasible,
@@ -229,7 +229,7 @@ It is called `self` in `sing`.
         type self = `true`
         // ...
     }
-    
+
 ```
 
 
@@ -268,7 +268,7 @@ As methods are invoked, return types vary:
         val j: _5#minus[_2] = _5.minus(_2)
         myAssert(i.equal(j)) // compile-time check
     }
-    
+
 ```
 
 
@@ -289,7 +289,7 @@ Any `sing` thing can escape from the `sing` world by using `sing.Any.unsing`:
         val i: scala.Int = _3.times(_2).unsing
         assertEquals(6, i)
     }
-    
+
 ```
 
 
@@ -303,7 +303,7 @@ A normal type require a conversion into `sing` world by using `sing.Box`:
         val j = sing.Tuple2(sing.Box(2), sing.Box(3))
         assertEquals(3, j._2.unsing)
     }
-    
+
 ```
 
 Unfortunately no auto-boxing are provided.
@@ -321,7 +321,7 @@ As boxing is cumbersome, several short-cuts are offered:
         val y = xs.foldLeft(j._1, sing.Function((y: Int, x: Int) => y + x))
         assertEquals(2+3+4+5, y.unsing)
     }
-    
+
 ```
 
 
@@ -351,7 +351,7 @@ For an example, look into `sing.List`:
             val v: _5 :: _6 :: _7 :: _8 :: sing.Nil = u.force
         }
     }
-    
+
 ```
 
 Because it is unknown how to implement the `sing` lambda,
@@ -386,7 +386,7 @@ Fibonacci numbers:
         type self = FibElse[n]
         override type apply = fibonacci[n#decrement]#plus[fibonacci[n#decrement#decrement]]
     }
-    
+
 ```
 
 This works in `O(n)`, but:
@@ -399,7 +399,7 @@ This works in `O(n)`, but:
         type self = FibElse[n]
         override type apply = fibonacci[n#minus[_1]]#plus[fibonacci[n#decrement#decrement]]
     }
-    
+
 ```
 
 This is `O(n^2)`, for `n#minus[_1]` escapes memoization.
@@ -413,7 +413,7 @@ By the way, for some reason:
         type f = fibonacci[_10]
         type g = fibonacci[_10]
     }
-    
+
 ```
 
 This `fibonacci[_10]` is evaluated twice. metadependent-ness might concern it.
@@ -468,7 +468,7 @@ Compilation speed is strongly influenced by the complexity of metamethod express
             // ...
         }
     }
-    
+
 ```
 
 This form possibly makes compilation slower.
@@ -490,7 +490,7 @@ You can easily implement singmethods thanks to case classes.
         type foo <: sing.Nat
         type bar = foo#plus[foo] // !!?
     }
-    
+
 ```
 
 `bar` possibly crashes the compiler in call-site. (No minimal condition are known yet.)
