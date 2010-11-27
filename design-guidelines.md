@@ -193,7 +193,7 @@ Without compile-time generics, we need a way to downcast, in other words,
 ```scala
 
     package sing
-    
+
     trait Any {
         type asBoolean <: sing.Boolean
         type asFunction0 <: sing.Function0
@@ -255,8 +255,8 @@ The former is good at small numbers, the latter at large numbers.
 
 ## Singleton Types
 
-`sing` is built upon singmethods.
-As methods are invoked, return types vary:
+`sing` is built upon singmethods, which emulate singleton-type system;
+Return types of methods vary depending on the expression.
 
 ```scala
 
@@ -270,6 +270,20 @@ As methods are invoked, return types vary:
     }
 
 ```
+
+The object `_3` has its own type `_3`(the same name).
+`i.equal(j)` too has its own type(unspecified).
+In non-metadependent context, the compiler reveals it to the type `true`.
+Singleton-type system guarantees only one object has `true` type.
+That's why a runtime check is unneeded.
+
+Singleton-type system provides a good subset of dependent-type system,
+which is not fully supported by the scalac yet.
+Though the scalac provides the singleton-type as `_3.type`,
+the suffix might behave slightly weird and seem to cumbersome.
+
+For further reading, see [HList in Haskell](http://homepages.cwi.nl/~ralf/HList/)
+or [Lightweight Dependent-type Programming](http://okmij.org/ftp/Computation/lightweight-dependent-typing.html).
 
 
 
