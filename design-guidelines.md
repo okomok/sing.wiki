@@ -288,7 +288,7 @@ or [Lightweight Dependent-type Programming](http://okmij.org/ftp/Computation/lig
 
 
 
-## Crossing Compile-Time/Runtime Boundary
+## Crossing Boundary
 
 
 ### unsing
