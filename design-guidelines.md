@@ -6,7 +6,7 @@ Description of `sing` design guidelines
 
 
 
-## The beginning of metaprogramming in Scala
+## The Beginning of Metaprogramming in Scala
 
 * [MetaScala]
     * `Yrecursion` option proposal
@@ -36,7 +36,7 @@ A _metatype_ is a subtype of `sing.Any`:
 ```
 
 This represents a type in the compile-time world.
-The reason why it is defined will be described later.
+The reason why `sing.Any` is needed will be described later.
 
 
 ### Metamethod
@@ -60,7 +60,7 @@ You can override a metamethod:
 
 ```
 
-`override` is optional. Note that you cannot *re*-override a metamethod.
+`override` modifier is optional. Note that you cannot *re*-override a metamethod.
 
 You can invoke metamethod by `#`:
 
@@ -147,11 +147,11 @@ Any form of compile-time generics seems not to work.
 
 Now we have to go back to the start.
 Imagine you live in a world which has neither generics nor by-name parameters.
-That's Java:
+That's good old Java:
 
 ```scala
 
-    trait MyFuntion0 {
+    trait MyFunction0 {
         def apply: scala.Any
     }
 
@@ -186,7 +186,7 @@ Well done.
 
 ### Compile-Time asInstanceOf
 
-Without compile-time generics, we need a way to downcast, in other words,
+Without compile-time generics, we need a way to downcast, that is,
 `asInstanceOf` for the compile-time world. `sing.Any` offers the way:
 
 
@@ -309,7 +309,7 @@ Any `sing` thing can escape from the `sing` world by using `sing.Any.unsing`:
 
 ### Boxing
 
-A normal type require a conversion into `sing` world by using `sing.Box`:
+A normal type requires a conversion into `sing` world by using `sing.Box`:
 
 ```scala
 
@@ -445,16 +445,17 @@ As a result, it is impossible for users to define a new metatype.
 Users must make full use of `sing.TupleN` and `sing.map`.
 
 
-### Type-Safety
-
-The compiler doesn't warn for an illegal invocation of `sing.Any.asXXX`.
-It returns something like `Nothing` type. This weakens the type-safety.
-
-
 ### Assertion
 
 How to implement compile-time assertion is not known.
 You can use in non-metadependent context `sing.free.assert`, which is the same as `myAssert`, though.
+
+
+### Type-Safety
+
+The compiler doesn't warn for an illegal invocation of `sing.Any.asXXX`,
+which returns something like `Nothing` type. That's why type-safety is weakened.
+(This would be fixed if compile-time assertion were feasible.)
 
 
 
