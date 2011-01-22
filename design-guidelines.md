@@ -508,7 +508,7 @@ You can easily implement singmethods thanks to case classes.
 
 ```
 
-`bar` possibly crashes the compiler in call-site. (No minimal condition are known yet.)
+`bar` possibly crashes the compiler in call-site. (No minimal condition is known yet.)
 Define intermediate classes for default metamethod implementation; as Java does in `AstractXXX` classes.
 
 
