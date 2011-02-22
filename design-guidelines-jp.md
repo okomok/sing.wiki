@@ -307,7 +307,7 @@ Boxingは面倒なので、metatypeに応じていくつかのショートカッ
 また、`sing.List`のsingmethodは(たいてい)viewを返すことに注意してください。`force`で__canonical__なカタチに変換できます。
 
 [MetaScala]と違って、`sing`は`implicit`を使っていません。
-一般に、`implicit`は__composable__ではありません。小さなmethodから大きなmethodを組み立てるのが困難です。
+一般に、`implicit`は__modular__ではありません。小さなmethodから大きなmethodを組み立てるのが困難です。
 
 
 

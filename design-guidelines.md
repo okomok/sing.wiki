@@ -375,7 +375,7 @@ Notice `sing.List` methods return views.
 `force` turns a view into a __canonical__ form.
 
 Unlike [MetaScala], `sing` doesn't make use of `implicit`.
-In general, `implicit` is not __composable__. You can't build a large method from small methods.
+In general, `implicit` is not __modular__. You can't build a large method from small methods.
 
 
 
