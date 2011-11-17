@@ -62,7 +62,7 @@ metamethodの呼び出しには、`#`を使います:
 ```
 
 引数のないmetamethodはしばしば_metavalue_と呼ばれます。
-_metadependent_なmatavalueはlazyです。
+_metadependent_なmetavalueはlazyです。
 
 
 ### metadependent
@@ -319,9 +319,9 @@ Metaprogramming in Scalaは:
 * Pure(副作用なし)なオブジェクト指向です。(そんな言語今までありますか？)
 * metamehodへ渡す引数は、渡すまえに評価されます。by-name引数はありませんが、代わりに`sing.Function0`を使えます。
 * metaな`eq`はありません。型が同じかどうか判断することは出来ません。
-* metadependentでないmetamethodの呼び出しの戻り値には、暗黙に`asXXX`が付加されます。
 * metadependentな文脈ではメモ化されます。metamethodの呼び出しは、それが同じ式でありさえすれば、一度しか評価されません。
 * metavalueは、metadependentである時に限りlazyになります。
+* metadependentでないmetamethodの呼び出しの戻り値には、暗黙に`asXXX`が付加されます。
 
 フィボナッチ数の例:
 
