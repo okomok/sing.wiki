@@ -62,7 +62,8 @@ metamethodの呼び出しには、`#`を使います:
 ```
 
 引数のないmetamethodはしばしば_metavalue_と呼ばれます。
-厳密には、metaな`val`というのはありませんが、メモ化されるため、`lazy val`と同じ意味になります。
+_metadependent_(下記参照)な文脈では、matavalueはlazyであり、かつメモ化されます。
+一方、metadependentでない文脈では、lazyでなく、メモ化もされません。
 
 
 ### metadependent
@@ -320,7 +321,8 @@ Metaprogramming in Scalaは:
 * metamehodへ渡す引数は、渡すまえに評価されます。by-name引数はありませんが、代わりに`sing.Function0`を使えます。
 * metaな`eq`はありません。型が同じかどうか判断することは出来ません。
 * metadependentでないmetamethodの呼び出しの戻り値には、暗黙に`asXXX`が付加されます。
-* メモ化があります。metamethodの呼び出しは、それが同じ式でありさえすれば、一度しか評価されません。
+* metadependentな文脈ではメモ化されます。metamethodの呼び出しは、それが同じ式でありさえすれば、一度しか評価されません。
+* metavalueは、metadependentである時に限りlazyになります。
 
 フィボナッチ数の例:
 
@@ -347,17 +349,6 @@ Metaprogramming in Scalaは:
 これは`O(n^2)`になります。再帰呼び出し中の式のカタチが異なっており、メモ化されないからです。
 [C++ Template Metaprogramming]のAPPENDIX C.3.1を見てください。
 
-ちなみに、どういうわけか
-
-```scala
-    class wow {
-        type f = fibonacci[_10]
-        type g = fibonacci[_10]
-    }
-```
-
-この`fibonacci[_10]`は、二回とも評価されます。metadependentでないから、と推測されます。
-
 
 
 
@@ -380,6 +371,8 @@ metaな`asInstanceOf`を`sing.Any.asXXX`で実装しましたが、これによ�
 ### assertion
 
 コンパイル時assertionは実装できないと思われます。
+(実際には、コンパイラに意図的なstack-overflowを引き起こす方法がありますが、有用な情報を
+ユーザに表示できません。)
 ただし、metadependentでない文脈では`sing.free.assert`が使用できます。
 実装は上記の`myAssert`と同じです。
 

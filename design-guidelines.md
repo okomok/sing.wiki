@@ -71,8 +71,8 @@ You can invoke metamethod by `#`:
 ```
 
 We can say a metamothod with no parameters a _metavalue_.
-Though Scala doesn't offer `val` for the compile-time world,
-you can regard a metavalue as `lazy val`; _metamethod_ invocation is memoized.
+In _metadepedent_(See below) context, matavalue is lazy and memoized,
+while in non-metadependent context it is neither lazy nor memoized.
 
 
 ### Metadependent
@@ -388,7 +388,8 @@ The compile-time programming in Scala is (as far as I know):
 * Actual parameters are fully evaluated before passed to a metamethod.
 * Type equality(that is, compile-time `eq`) is infeasible.
 * The compiler implicitly adds `asXXX` for return types of non-metadependent metamethod.
-* Memoized.
+* Memoized if and only if it is metadependent.
+* Metavalue is lazy if and only if it is metadependent.
 
 Fibonacci numbers:
 
@@ -419,19 +420,6 @@ This works in `O(n)`, but:
 This is `O(n^2)`, for `n#minus[_1]` escapes memoization.
 See [C++ Template Metaprogramming] APPENDIX C.3.1 if you are a C++ programmer.
 
-By the way, for some reason:
-
-```scala
-
-    class wow {
-        type f = fibonacci[_10]
-        type g = fibonacci[_10]
-    }
-
-```
-
-This `fibonacci[_10]` is evaluated twice. metadependent-ness might concern it.
-
 
 
 
@@ -448,7 +436,8 @@ Users must make full use of `sing.TupleN` and `sing.map`.
 ### Assertion
 
 How to implement compile-time assertion is not known.
-You can use in non-metadependent context `sing.free.assert`, which is the same as `myAssert`, though.
+(In fact, one possible way is to brew up the stack-overflow in scalac intentionally, but it's not informative at all.)
+In non-metadependent context you can use `sing.free.assert`, which is the same as `myAssert` above.
 
 
 ### Type-Safety
