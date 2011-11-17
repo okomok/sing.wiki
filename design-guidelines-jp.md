@@ -62,8 +62,7 @@ metamethodの呼び出しには、`#`を使います:
 ```
 
 引数のないmetamethodはしばしば_metavalue_と呼ばれます。
-_metadependent_(下記参照)な文脈では、matavalueはlazyであり、かつメモ化されます。
-一方、metadependentでない文脈では、lazyでなく、メモ化もされません。
+_metadependent_なmatavalueはlazyです。
 
 
 ### metadependent

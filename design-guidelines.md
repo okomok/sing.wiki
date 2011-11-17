@@ -71,8 +71,7 @@ You can invoke metamethod by `#`:
 ```
 
 We can say a metamothod with no parameters a _metavalue_.
-In _metadepedent_(See below) context, matavalue is lazy and memoized,
-while in non-metadependent context it is neither lazy nor memoized.
+In _metadepedent_ context, metavalue is lazy.
 
 
 ### Metadependent
@@ -387,9 +386,9 @@ The compile-time programming in Scala is (as far as I know):
 * Pure(no-side effects) object-oriented. (Have you ever seen such a language?)
 * Actual parameters are fully evaluated before passed to a metamethod.
 * Type equality(that is, compile-time `eq`) is infeasible.
-* The compiler implicitly adds `asXXX` for return types of non-metadependent metamethod.
 * Memoized if and only if it is metadependent.
 * Metavalue is lazy if and only if it is metadependent.
+* The compiler implicitly adds `asXXX` for return types of non-metadependent metamethod.
 
 Fibonacci numbers:
 
