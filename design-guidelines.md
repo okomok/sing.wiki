@@ -70,7 +70,7 @@ You can invoke metamethod by `#`:
 
 ```
 
-We can say a metamothod with no parameters a _metavalue_.
+We can say a metamethod with no parameters a _metavalue_.
 A _metadepedent_ metavalue is lazy.
 
 
