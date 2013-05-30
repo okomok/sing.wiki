@@ -26,7 +26,7 @@ Caution: These terms are, for now, private at all.
 ### Kind
 
 Roughly speaking, a type of types is called a kind.
-In sing, a _kind_ is a subtype of `sing.Any`:
+In `sing`, a _kind_ is a subtype of `sing.Any`:
 
 ```scala
 
@@ -119,7 +119,7 @@ A _termmethod_ is a polymorphic method whose type parameters are upper-bounded b
 ```
 
 Notice the type and term have the same name `x`.
-In sing, types and terms are intended to be _isomorphic_.
+In `sing`, types and terms are intended to be _isomorphic_.
 
 
 
@@ -406,8 +406,8 @@ The type-level programming in Scala is (as far as I know):
 
 * Pure(no-side effects) object-oriented. (Have you ever seen such a language?)
 * Actual parameters are fully evaluated before passed to a typemethod.
-* Type equality(that is, type-level `eq`) is infeasible.
-* Memoized if and only if it is type-dependent.
+* Type equality, that is, type-level `eq` is infeasible.
+* A typemethod is memoized if and only if it is type-dependent.
 * In type-independent context, the scalac reveals a concrete type, which a typemethod returns.
 
 Fibonacci numbers:
