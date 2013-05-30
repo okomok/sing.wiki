@@ -5,8 +5,7 @@ Description of `sing` design guidelines
 
 
 
-
-## The Beginning of Metaprogramming in Scala
+## The Beginning of Type-level Programming in Scala
 
 * [MetaScala]
     * `Yrecursion` option proposal
@@ -24,25 +23,27 @@ Caution: These terms are, for now, private at all.
 
 
 
-### Metatype
+### Kind
 
-A _metatype_ is a subtype of `sing.Any`:
+Roughly speaking, a type of types is called a kind.
+In sing, a _kind_ is a subtype of `sing.Any`:
 
 ```scala
 
     package sing
-    sealed abstract class Boolean extends sing.Any { ...
+    trait Boolean extends sing.Any { ...
 
 ```
 
-This represents a type in the compile-time world.
+It represents a type in the type-level world.
 The reason why `sing.Any` is needed will be described later.
 
 
-### Metamethod
 
-A _metamethod_ is a type or a type-constructor which takes metatypes.
-A form of abstract metamethod is something like:
+### Typemethod
+
+A _typemethod_ is a type or a type-constructor which takes kinds.
+A form of abstract typemethod is something like:
 
 ```scala
 
@@ -51,7 +52,7 @@ A form of abstract metamethod is something like:
 
 ```
 
-You can override a metamethod:
+You can override a typemethod:
 
 ```scala
 
@@ -60,9 +61,9 @@ You can override a metamethod:
 
 ```
 
-`override` modifier is optional. Note that you cannot *re*-override a metamethod.
+`override` modifier is optional. Note that you cannot *re*-override a typemethod.
 
-You can invoke metamethod by `#`:
+You can invoke typemethod by `#`:
 
 ```scala
 
@@ -70,58 +71,76 @@ You can invoke metamethod by `#`:
 
 ```
 
-We can say a metamethod with no parameters a _metavalue_.
-A _metadepedent_ metavalue is lazy.
 
 
-### Metadependent
+### Type-dependent
 
-When a metamethod invocation depends on enclosing metamethod parameters, we say "it is _metadependent_":
+When a type expression depends on enclosing type parameters, we say "it is in _type-dependent_ context".
+Also, a typemethod whose body is in type-dependent context is called a _type-dependent_ method:
 
 ```scala
 
-    class foo[b <: sing.Boolean] {
+    type bar[b <: sing.Boolean] = b#not
+
+    class X[b <: sing.Boolean] {
         type bar = b#not
     }
 
 ```
 
-`bar` is metadependent.
+Two `bar`s are type-dependent, for it's body depends on the enclosing type parameter `b`.
+A type-dependent typemethod is memoized.
+
+On the other hand:
 
 ```scala
 
-    class wow[b <: sing.Boolean] {
-        type buz = sing.`true`#not
+    type bar[b <: sing.Boolean] = `true`#not
+
+    class X[b <: sing.Boolean] {
+        type bar = `true`#not
     }
 
 ```
 
-`buz` is not metadependent.
+are not type-dependent. Such a case can be called _type-independent_.
+A type-independent typemethod is not memoized. Worse, its body is evaluated as soon as scalac reads.
+
+
+
+### Termmethod
+
+A _termmethod_ is a polymorphic method whose type parameters are upper-bounded by kinds.
+
+```scala
+
+    def foo[x <: sing.Boolean](x: x) = ...
+
+```
+
+Notice the type and term have the same name `x`.
+In sing, types and terms are intended to be _isomorphic_.
+
 
 
 ### Singmethod
 
-A _singmethod_ is an identifier which can be used as both metamethod and polymorphic-method.
-The polymorphic-method shall return a type which is the same as metamethod invocation:
+A _singmethod_ is an identifier which can be used as both typemethod and termmethod.
+The termmethod shall return a type which is the same as typemethod invocation:
 
 ```scala
 
-     def foo[b <: sing.Boolean, c <: sing.Boolean](b: b, c: c): foo[b, c] = b.equal(c)
-    type foo[b <: sing.Boolean, c <: sing.Boolean] = b#equal[c]
+     def foo[b <: sing.Boolean, c <: sing.Boolean](b: b, c: c): foo[b, c] = ...
+    type foo[b <: sing.Boolean, c <: sing.Boolean] = ...
 
 ```
 
-Now `foo` invokes `equal`, which is a singmethod, too.
-
-You might call a singmethod with no paramters a _singvalue_.
 
 
+## No Type-level Generics
 
-
-## No Compile-Time Generics
-
-Assume you are making `if` statement in the compile-time world.
-First, you might describe it in the runtime world:
+Assume you are making `if` statement in the type-level world.
+First, you might describe it for the runtime world:
 
 ```scala
 
@@ -129,20 +148,20 @@ First, you might describe it in the runtime world:
 
 ```
 
-This is a polymorphic-method(aka generics).
-Second, you might port it into the compile-time world.
+This is a polymorphic method(aka generics).
+Second, you might port it into the type-level world.
 (Ignore by-name parameters for now.):
 
 ```scala
 
-    type metaIf[T, b <: sing.Boolean, _then <: T, _else <: T] <: T // ???
+    type typeIf[T, b <: sing.Boolean, _then <: T, _else <: T] <: T // ???
 
 ```
 
-This is considered as generics in the compile-time world.
+This is considered as generics in the type-level world.
 
 Unfortunately, trivial unit-tests reveal this doesn't work at all.
-Any form of compile-time generics seems not to work.
+Any form of type-level generics seems not to work for now.
 
 Now we have to go back to the start.
 Imagine you live in a world which has neither generics nor by-name parameters.
@@ -161,7 +180,7 @@ That's good old Java:
 We replace by-name parameters with `MyFunction0`.
 It is useful in nested `if` statements to return `MyFunction0`.
 
-Let's port it into the compile-time world:
+Let's port it into the type-level world:
 
 ```scala
 
@@ -183,10 +202,13 @@ Well done.
 ## sing.Any
 
 
-### Compile-Time asInstanceOf
+### Type-level asInstanceOf
 
-Without compile-time generics, we need a way to downcast, that is,
-`asInstanceOf` for the compile-time world. `sing.Any` offers the way:
+Without type-level generics, we need a way to downcast, that is,
+`asInstanceOf` for the type-level world.
+But `asInstanceOf` is inherently generic! What can we do?
+
+ `sing.Any` offers a painful way:
 
 
 ```scala
@@ -206,14 +228,14 @@ Without compile-time generics, we need a way to downcast, that is,
 
 ```
 
-Though compile-time `isInstanceOf` is feasible,
+Though type-level `isInstanceOf` is feasible,
 it has not been implemented yet.
 
 
-### Compile-Time this-Reference
+### Type-level this-Reference
 
-You have to initialize compile-time `this` reference by yourself.
-It is called `self` in `sing`.
+The `this.type` is. But it is not well synchronized with the type-inference rule.
+So you have to make it by yourself. It is called `self` in `sing`.
 
 ```scala
 
@@ -233,18 +255,17 @@ It is called `self` in `sing`.
 
 
 
-
 ## Primitives
 
-As Scala doesn't have any compile-time primitive types, we must implement from scratch.
-`sing` offers the following metatypes:
+As Scala doesn't contain any type-level primitives, we must implement them from scratch.
+`sing` offers the following:
 
 * `Boolean`
 * `Nat` (Natural numbers)
 * `Unit`
 * `FunctionN`
 * `TupleN`
-
+* etc...
 
 `sing.nat.peano` and `sing.nat.dense` implements `Nat`.
 The former is good at small numbers, the latter at large numbers.
@@ -265,21 +286,21 @@ Return types of methods vary depending on the expression.
         import sing.nat.peano.Literal._
         val i: _3 = _3
         val j: _5#minus[_2] = _5.minus(_2)
-        myAssert(i.equal(j)) // compile-time check
+        myAssert(i.equal(j)) // type-level check
     }
 
 ```
 
 The object `_3` has its own type `_3`(the same name).
 `i.equal(j)` too has its own type(unspecified).
-In non-metadependent context, the compiler reveals it to the type `true`.
+In type-independent context, the scalac reveals it to the type `true`.
 Singleton-type system guarantees only one object has `true` type.
 That's why a runtime check is unneeded.
 
 Singleton-type system provides a good subset of dependent-type system,
 which is not fully supported by the scalac yet.
-Though the scalac provides the singleton-type as `_3.type`,
-the suffix might behave slightly weird and seem to cumbersome.
+Though the scalac provides the built-in way: `x.type`,
+the type-inference rule seems not to work well with it.
 
 For further reading, see [HList in Haskell](http://homepages.cwi.nl/~ralf/HList/)
 or [Lightweight Dependent-type Programming](http://okmij.org/ftp/Computation/lightweight-dependent-typing.html).
@@ -319,7 +340,7 @@ A normal type requires a conversion into `sing` world by using `sing.Box`:
 
 ```
 
-Unfortunately no auto-boxing are provided.
+Unfortunately no auto-boxing is provided.
 
 
 ### Lifting
@@ -381,14 +402,13 @@ In general, `implicit` is not __modular__. You can't build a large method from s
 
 ## Computational Model
 
-The compile-time programming in Scala is (as far as I know):
+The type-level programming in Scala is (as far as I know):
 
 * Pure(no-side effects) object-oriented. (Have you ever seen such a language?)
-* Actual parameters are fully evaluated before passed to a metamethod.
-* Type equality(that is, compile-time `eq`) is infeasible.
-* Memoized if and only if it is metadependent.
-* Metavalue is lazy if and only if it is metadependent.
-* The compiler implicitly adds `asXXX` for return types of non-metadependent metamethod.
+* Actual parameters are fully evaluated before passed to a typemethod.
+* Type equality(that is, type-level `eq`) is infeasible.
+* Memoized if and only if it is type-dependent.
+* In type-independent context, the scalac reveals a concrete type, which a typemethod returns.
 
 Fibonacci numbers:
 
@@ -419,31 +439,34 @@ This works in `O(n)`, but:
 This is `O(n^2)`, for `n#minus[_1]` escapes memoization.
 See [C++ Template Metaprogramming] APPENDIX C.3.1 if you are a C++ programmer.
 
+You might notice that, because termmethods are not memoized, the performance complexitiy of typemethod
+and termmethod is different.
 
 
 
 ## Defects
 
 
-### User-Defined Metatypes
+### User-defined Kinds
 
-Compile-time `asInstanceOf` are implemented by `sing.Any.asXXX`.
-As a result, it is impossible for users to define a new metatype.
+Type-level `asInstanceOf` is implemented by `sing.Any.asXXX`.
+As a result, it is impossible for users to define new kinds.
 Users must make full use of `sing.TupleN` and `sing.map`.
 
 
 ### Assertion
 
-How to implement compile-time assertion is not known.
-(In fact, one possible way is to brew up the stack-overflow in scalac intentionally, but it's not informative at all.)
-In non-metadependent context you can use `sing.free.assert`, which is the same as `myAssert` above.
+It is not known to implement the type-level assertion.
+(In fact, one possible way is to brew up the stack-overflow in the scalac intentionally, but it's not informative at all.)
+In type-independent context you can use `sing.weak.assert`, which is the same as `myAssert` above.
 
 
-### Type-Safety
+### Type Safety
 
-The compiler doesn't warn for an illegal invocation of `sing.Any.asXXX`,
-which returns something like `Nothing` type. That's why type-safety is weakened.
-(This would be fixed if compile-time assertion were feasible.)
+The scalac doesn't warn for an illegal invocation of `sing.Any.asXXX`,
+which returns something like `Nothing` type. `Nothing` is the type-level `null`.
+`null` is the disaster.
+(This would be fixed if type-level assertion were feasible.)
 
 
 
@@ -451,14 +474,14 @@ which returns something like `Nothing` type. That's why type-safety is weakened.
 ## Pitfalls
 
 
-### Structural Complexity of Metamethod arguments
+### Structural Complexity of Typemethod Arguments
 
 See [C++ Template Metaprogramming] APPENDIX C.3.7.
-Compilation speed is strongly influenced by the complexity of metamethod expression structure.
+Compilation speed is strongly influenced by the complexity of typemethod expression structure.
 `isGround` at nsc/symtab/Types.scala seems a bottle neck.
 
 
-### Class In Class
+### Class in Class
 
 ```scala
 
@@ -474,7 +497,7 @@ Compilation speed is strongly influenced by the complexity of metamethod express
 
 ```
 
-This form possibly makes compilation slower.
+This form possibly makes compilation significantly slower.
 `equals` at nsc/symtab/Names.scala seems a bottle neck.
 Prefer class in `object`.
 
@@ -485,19 +508,19 @@ Prefer class in `object`.
 You can easily implement singmethods thanks to case classes.
 
 
-### Metamethod in metatype shall be abstract
+### Typemethod in kinds shall be abstract
 
 ```scala
 
-    trait MyMetatype extends sing.Any {
+    trait MyKind extends sing.Any {
         type foo <: sing.Nat
         type bar = foo#plus[foo] // !!?
     }
 
 ```
 
-`bar` possibly crashes the compiler in call-site. (No minimal condition is known yet.)
-Define intermediate classes for default metamethod implementation; as Java does in `AstractXXX` classes.
+`bar` possibly crashes the scalac in call-site. (The minimal condition is not known yet.)
+Define intermediate classes for default typemethod implementation; as Java does in `AstractXXX` classes.
 
 
 
