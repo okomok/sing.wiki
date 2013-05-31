@@ -71,25 +71,14 @@ You can invoke typemethod by `#`:
 
 ```
 
-A typemethod application is memoized.
+A typemethod invocation is memoized.
 
 
 
-### Type-dependent application
+### Concrete invocation
 
-When a typemethod application takes enclosing type parameters, we call it _type-dependent_.
+When a typemethod invocation doesn't depend on enclosing type parameters, we call it _concrete_.
 
-```scala
-
-    class X[b <: sing.Boolean] {
-        type bar = b#not
-    }
-
-```
-
-`b#not` is a type-dependent application, for the enclosing type parameter `b` appears in it.
-
-On the other hand:
 
 ```scala
 
@@ -99,8 +88,8 @@ On the other hand:
 
 ```
 
-is not involved in type-dependency. Such an application can be called _type-independent_.
-A type-independent application is evaluated as soon as the scalac reads; even if you don't call `bar`.
+` `true`#not ` is a concrete invocation, for it doesn't use enclosing type parameters.
+A concrete invocation is evaluated as soon as the scalac reads; even if you don't invoke `bar`.
 
 
 
@@ -289,7 +278,7 @@ Return types of methods vary depending on the expression.
 
 The object `_3` has its own type `_3`(the same name).
 `i.equal(j)` too has its own type(unspecified).
-The scalac reveals type-independent `_5#minus[_2]` to the _concrete_ type `true`.
+The scalac reveals the concrete invocation `_5#minus[_2]` to the type `true`.
 Singleton-type system guarantees only one object has `true` type.
 That's why a runtime check is unneeded.
 
@@ -402,8 +391,7 @@ The type-level programming in Scala is (as far as I know):
 * Pure(no-side effects) object-oriented. (Have you ever seen such a language?)
 * Actual parameters are fully evaluated before passed to a typemethod.
 * Type equality, that is, type-level `eq` is infeasible.
-* A typemethod application is memoized.
-* A result of type-independent application is a concrete type.
+* A typemethod invocation is memoized.
 
 
 Fibonacci numbers:
@@ -454,7 +442,7 @@ Users must make full use of `sing.TupleN` and `sing.map`.
 
 It is not known to implement the type-level assertion.
 (In fact, one possible way is to brew up the stack-overflow in the scalac intentionally, but it's not informative at all.)
-You can use `sing.weak.assert` if it is type-independent, which is the same as `myAssert` above.
+You can use `sing.weak.assert` if it is concrete, which is the same as `myAssert` above.
 
 
 ### Type Safety
