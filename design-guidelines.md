@@ -88,7 +88,7 @@ When a typemethod invocation doesn't depend on enclosing type parameters, we cal
 
 ```
 
-` `true`#not ` is a concrete invocation, for it doesn't use enclosing type parameters.
+`` `true`#not `` is a concrete invocation, for it doesn't use enclosing type parameters.
 A concrete invocation is evaluated as soon as the scalac reads; even if you don't invoke `bar`.
 
 
