@@ -376,7 +376,7 @@ Because it is unknown how to implement the `sing` lambda,
 you have to write down `sing.FunctionN` implementation one by one.
 
 Notice `sing.List` methods return views.
-`force` turns a view into a __canonical__ form.
+`force` turns a view into a concrete form.
 
 Unlike [MetaScala], `sing` doesn't make use of `implicit`.
 In general, `implicit` is not __modular__. You can't build a large method from small methods.
@@ -442,7 +442,7 @@ Users must make full use of `sing.TupleN` and `sing.map`.
 
 It is not known to implement the type-level assertion.
 (In fact, one possible way is to brew up the stack-overflow in the scalac intentionally, but it's not informative at all.)
-You can use `sing.weak.assert` if it is concrete, which is the same as `myAssert` above.
+You can use `sing.weak.assert`, which is the same as `myAssert` above, only if it takes a concrete invocation.
 
 
 ### Type Safety
