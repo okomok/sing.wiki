@@ -403,7 +403,7 @@ The type-level programming in Scala is (as far as I know):
 * Actual parameters are fully evaluated before passed to a typemethod.
 * Type equality, that is, type-level `eq` is infeasible.
 * A typemethod application is memoized.
-* A result of type-independent expression is a concrete type.
+* A result of type-independent application is a concrete type.
 
 
 Fibonacci numbers:
