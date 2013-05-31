@@ -71,16 +71,15 @@ You can invoke typemethod by `#`:
 
 ```
 
+A typemethod application is memoized.
 
 
-### Type-dependent
 
-When a type expression depends on enclosing type parameters, we say "it is in _type-dependent_ context".
-Also, a typemethod whose body is in type-dependent context is called a _type-dependent_ method:
+### Type-dependent application
+
+When a typemethod application takes enclosing type parameters, we call it _type-dependent_.
 
 ```scala
-
-    type bar[b <: sing.Boolean] = b#not
 
     class X[b <: sing.Boolean] {
         type bar = b#not
@@ -88,14 +87,11 @@ Also, a typemethod whose body is in type-dependent context is called a _type-dep
 
 ```
 
-Two `bar`s are type-dependent, for it's body depends on the enclosing type parameter `b`.
-A type-dependent typemethod is memoized.
+`b#not` is a type-dependent application, for the enclosing type parameter `b` appears in it.
 
 On the other hand:
 
 ```scala
-
-    type bar[b <: sing.Boolean] = `true`#not
 
     class X[b <: sing.Boolean] {
         type bar = `true`#not
@@ -103,8 +99,8 @@ On the other hand:
 
 ```
 
-are not type-dependent. Such a case can be called _type-independent_.
-A type-independent typemethod is not memoized. Worse, its body is evaluated as soon as scalac reads.
+is not involved in type-dependency. Such an application can be called _type-independent_.
+A type-independent application is evaluated as soon as the scalac reads; even if you don't call `bar`.
 
 
 
@@ -293,14 +289,13 @@ Return types of methods vary depending on the expression.
 
 The object `_3` has its own type `_3`(the same name).
 `i.equal(j)` too has its own type(unspecified).
-In type-independent context, the scalac reveals it to the type `true`.
+The scalac reveals type-independent `_5#minus[_2]` to the _concrete_ type `true`.
 Singleton-type system guarantees only one object has `true` type.
 That's why a runtime check is unneeded.
 
 Singleton-type system provides a good subset of dependent-type system,
 which is not fully supported by the scalac yet.
-Though the scalac provides the built-in way: `x.type`,
-the type-inference rule seems not to work well with it.
+Though the scalac provides the built-in way: `x.type`, its usage is very restricted.
 
 For further reading, see [HList in Haskell](http://homepages.cwi.nl/~ralf/HList/)
 or [Lightweight Dependent-type Programming](http://okmij.org/ftp/Computation/lightweight-dependent-typing.html).
@@ -407,8 +402,9 @@ The type-level programming in Scala is (as far as I know):
 * Pure(no-side effects) object-oriented. (Have you ever seen such a language?)
 * Actual parameters are fully evaluated before passed to a typemethod.
 * Type equality, that is, type-level `eq` is infeasible.
-* A typemethod is memoized if and only if it is type-dependent.
-* In type-independent context, the scalac reveals a concrete type, which a typemethod returns.
+* A typemethod application is memoized.
+* A result of type-independent expression is a concrete type.
+
 
 Fibonacci numbers:
 
@@ -458,7 +454,7 @@ Users must make full use of `sing.TupleN` and `sing.map`.
 
 It is not known to implement the type-level assertion.
 (In fact, one possible way is to brew up the stack-overflow in the scalac intentionally, but it's not informative at all.)
-In type-independent context you can use `sing.weak.assert`, which is the same as `myAssert` above.
+You can use `sing.weak.assert` if it is type-independent, which is the same as `myAssert` above.
 
 
 ### Type Safety
