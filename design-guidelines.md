@@ -77,7 +77,7 @@ A typemethod invocation is memoized.
 
 ### Concrete invocation
 
-When a typemethod invocation doesn't depend on enclosing type parameters, we call it _concrete_.
+When a typemethod invocation doesn't depend on enclosing type parameters(or _abstract_ types in official), we call it _concrete_.
 
 
 ```scala
@@ -89,7 +89,7 @@ When a typemethod invocation doesn't depend on enclosing type parameters, we cal
 ```
 
 `` `true`#not `` is a concrete invocation, for it doesn't use enclosing type parameters.
-A concrete invocation is evaluated as soon as the scalac reads; even if you don't invoke `bar`.
+A concrete invocation is evaluated as soon as the Scalac reads; even if you don't invoke `bar`.
 
 
 
@@ -146,7 +146,7 @@ Second, you might port it into the type-level world.
 This is considered as generics in the type-level world.
 
 Unfortunately, trivial unit-tests reveal this doesn't work at all.
-Any form of type-level generics seems not to work for now.
+Any form of type-level generics seems not to work for now. See: [SI-3443](https://issues.scala-lang.org/browse/SI-3443 "SI-3443")
 
 Now we have to go back to the start.
 Imagine you live in a world which has neither generics nor by-name parameters.
@@ -278,13 +278,13 @@ Return types of methods vary depending on the expression.
 
 The object `_3` has its own type `_3`(the same name).
 `i.equal(j)` too has its own type(unspecified).
-The scalac reveals the concrete invocation `_5#minus[_2]` to the type `true`.
+Scalac reveals the concrete invocation `_5#minus[_2]` to the type `true`.
 Singleton-type system guarantees only one object has `true` type.
 That's why a runtime check is unneeded.
 
 Singleton-type system provides a good subset of dependent-type system,
-which is not fully supported by the scalac yet.
-Though the scalac provides the built-in way: `x.type`, its usage is very restricted.
+which is not fully supported by the Scalac yet.
+Though the Scalac provides the built-in way: `x.type`, its usage is very restricted.
 
 For further reading, see [HList in Haskell](http://homepages.cwi.nl/~ralf/HList/)
 or [Lightweight Dependent-type Programming](http://okmij.org/ftp/Computation/lightweight-dependent-typing.html).
@@ -336,7 +336,7 @@ As boxing is cumbersome, several short-cuts are offered:
     def testLift {
         val j = sing.Tuple(2, 3) // == Tuple2(Box(2), Box(3))
         val xs = 3 #:: 4 #:: 5 #:: sing.Nil // == Box(3) :: Box(4) :: Box(5) :: Nil
-        val y = xs.foldLeft(j._1, sing.Function((y: Int, x: Int) => y + x))
+        val y = xs.foldLeft(j._1, sing.Function.lift2((y: Int, x: Int) => y + x))
         assertEquals(2+3+4+5, y.unsing)
     }
 
@@ -440,18 +440,23 @@ Users must make full use of `sing.TupleN` and `sing.map`.
 
 ### Assertion
 
-It is not known to implement the type-level assertion.
-(In fact, one possible way is to brew up the stack-overflow in the scalac intentionally, but it's not informative at all.)
-You can use `sing.weak.assert`, which is the same as `myAssert` above, only if it takes a concrete invocation.
+It is not known to implement the type-level assertion or exception.
+(In fact, one possible way is to brew up the stack-overflow in the Scalac intentionally, but it's not informative at all.)
+You can use `sing.Test.assertTrue`, which is the same as `myAssert` above, only if it takes a concrete invocation.
 
 
 ### Type Safety
 
-The scalac doesn't warn for an illegal invocation of `sing.Any.asXXX`,
+Scalac doesn't warn for an illegal invocation of `sing.Any.asXXX`,
 which returns something like `Nothing` type. `Nothing` is the type-level `null`.
 `null` is the disaster.
 (This would be fixed if type-level assertion were feasible.)
 
+
+### Boxing
+
+It is difficult to generate boxed types, which wraps normal scala types, with practical usefulness: type-equality, conformance-ordering, etc...
+Working in theory, but complication would last for a few days.
 
 
 
@@ -462,6 +467,7 @@ which returns something like `Nothing` type. `Nothing` is the type-level `null`.
 
 See [C++ Template Metaprogramming] APPENDIX C.3.7.
 Compilation speed is strongly influenced by the complexity of typemethod expression structure.
+This is a show-stopper for complicated type-level computations.
 `isGround` at nsc/symtab/Types.scala seems a bottle neck.
 
 
@@ -503,7 +509,7 @@ You can easily implement singmethods thanks to case classes.
 
 ```
 
-`bar` possibly crashes the scalac in call-site. (The minimal condition is not known yet.)
+`bar` possibly returns a wrong type in call-site. (The minimal condition is not known yet.)
 Define intermediate classes for default typemethod implementation; as Java does in `AstractXXX` classes.
 
 
