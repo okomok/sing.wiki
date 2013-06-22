@@ -75,7 +75,7 @@ A typemethod invocation is memoized.
 
 
 
-### Concrete invocation
+### Concrete Invocation
 
 When a typemethod invocation doesn't depend on enclosing type parameters(or _abstract_ types in official), we call it _concrete_.
 
@@ -122,7 +122,7 @@ The termmethod shall return a type which is the same as typemethod invocation:
 
 
 
-## No Type-level Generics
+## No Kind Generalization
 
 Assume you are making `if` statement in the type-level world.
 First, you might describe it for the runtime world:
@@ -187,7 +187,7 @@ Well done.
 ## sing.Any
 
 
-### Type-level asInstanceOf
+### Type-level `asInstanceOf`
 
 Without type-level generics, we need a way to downcast, that is,
 `asInstanceOf` for the type-level world.
@@ -217,7 +217,7 @@ Though type-level `isInstanceOf` is feasible,
 it has not been implemented yet.
 
 
-### Type-level this-Reference
+### Type-level `this`
 
 The `this.type` is. But it is not well synchronized with the type-inference rule.
 So you have to make it by yourself. It is called `self` in `sing`.
@@ -392,6 +392,7 @@ The type-level programming in Scala is (as far as I know):
 * Actual parameters are fully evaluated before passed to a typemethod.
 * Type equality, that is, type-level `eq` is infeasible.
 * A typemethod invocation is memoized.
+* Greedy; a concrete type is computed in advance.
 
 
 Fibonacci numbers:
@@ -492,13 +493,13 @@ This form possibly makes compilation significantly slower.
 Prefer class in `object`.
 
 
-### case class is OK.
+### `case class` is OK.
 
 `case` doesn't effect on compilation time.
 You can easily implement singmethods thanks to case classes.
 
 
-### Typemethod in kinds shall be abstract
+### Typemethod in Kinds shall be Abstract
 
 ```scala
 
