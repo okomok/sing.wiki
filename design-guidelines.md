@@ -468,7 +468,7 @@ Working in theory, but complication would last for a few days.
 
 See [C++ Template Metaprogramming] APPENDIX C.3.7.
 Compilation speed is strongly influenced by the complexity of typemethod expression structure.
-This is a show-stopper for complicated type-level computations.
+Trivial benchmark shows `O(n^2)` with nested level `n`.
 `isGround` at nsc/symtab/Types.scala seems a bottle neck.
 
 
