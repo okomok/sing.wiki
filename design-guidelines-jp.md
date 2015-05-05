@@ -6,7 +6,7 @@
 
 
 
-## Metaprogramming in Scala のハジマリ
+## Scala の型レベルプログラミングのハジマリ
 
 * [MetaScala]
     * `Yrecursion`オプションの提案
