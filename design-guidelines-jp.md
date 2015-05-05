@@ -1,7 +1,7 @@
 ﻿
 # design-guidelines-jp
 
-`sing` について説明したページです。
+`sing`について説明したページです。
 
 
 
@@ -13,7 +13,7 @@
 * [Michid's Weblog]
 * [Scalaで型レベルプログラミング] @kmizu
 * [Apocalisp]
-    * singmethodの示唆
+    * _singmethod_ の示唆
 
 
 
@@ -23,104 +23,106 @@
 これらは俺様用語であり、他所では通じない場合があります。
 
 
-### metatype
+### Kind
 
-`sing.Any`のsubtypeを_metatype_と定義します。
+しばしば、型の型は _kind_ と呼ばれますが、`sing`では`sing.Any`の subtype を _kind_ と定義します。
 
 ```scala
     package sing
-    sealed abstract class Boolean extends sing.Any { ...
+    trait Boolean extends sing.Any { ...
 ```
 
-これがmetaな世界の型になります。`sing.Any`がわざわざ必要な理由は後述。
+これが型レベルの世界の型になります。`sing.Any`がわざわざ必要な理由は後述。
 
 
-### metamethod
+### Typemethod
 
-_metamethod_ とは、metatypeを引数とする、typeあるいはtype-constructorです。
+_Typemethod_ とは、型、あるいは kind を引数とする型コンストラクタです。
 
-abstract metamethodのカタチはこうなります:
+_Abstract_ typemethod のカタチはこうなります:
 
 ```scala
     type not <: sing.Boolean // 引数なし
     type equal[that <: sing.Boolean] <: sing.Boolean // 引数一個
 ```
 
-metamethodをoverrideするにはこうします:
+Typemethod を override するにはこうします:
 
 ```scala
     override type not = ...
     override type equal[that <: sing.Boolean] = ...
 ```
 
-`override`は無くても結構です。metamethodは再`override`できないことに注意。
+`override`は無くても結構です。Typemethod は、再`override`できないことに注意。
 
-metamethodの呼び出しには、`#`を使います:
+Typemethod の呼び出しには、`#`を使います:
 
 ```scala
     type foo[b <: sing.Boolean, c <: sing.Boolean] = b#equal[c]
 ```
 
-引数のないmetamethodはしばしば_metavalue_と呼ばれます。
-_metadependent_なmetavalueはlazyです。
+Typemethod の呼び出しはメモ化されます。
 
 
-### metadependent
 
-metamethodの呼び出しがそれを取り囲むmetamethodの引数に依存している場合、それは_metadependent_である、と言います。
+### Concrete Invocation
+
+Typemethod の呼び出しが、それを取り囲む型引数に(公式な用語としては _abstract-type_ に)依存していない場合、その呼び出しは
+_concrete_ である、と言います。
 
 ```scala
-    class foo[b <: sing.Boolean] {
-        type bar = b#not
+    class X[b <: sing.Boolean] {
+        type bar = `true`#not
     }
 ```
 
-今、`bar`はmetadependentです。
+`` `true`#not ``は型引数を使用していないため concrete invocation です。Concrete invocation
+は(たとえ bar を呼び出さなくても)前もって計算されます。そしてそれは 上述した通り、メモ化されます。
+
+
+### Termmethod
+
+型引数が kind により upper-bound された polymorphic-method を _termmethod_ と言います。
 
 ```scala
-    class wow[b <: sing.Boolean] {
-        type buz = sing.`true`#not
-    }
+    def foo[x <: sing.Boolean](x: x) = ...
 ```
 
-`buz`はmetadependentではありません。
+コーディングスタイルとして、型と項に同じ名前を使います。`sing`は型と項が一対一に対応するように作られています。
 
 
-### singmethod
 
-polymorphic-methodとしてもmetamethodとしても、 __似たような感じで__利用できる名前を、_singmethod_と言います。
+### Singmethod
+
+Polymorphic-method としても typemethod としても利用できる名前を、_singmethod_ と言います。
+Termmethod が返す項の型は、対応する typemethod 呼び出しの型に一致してなくてはいけません。
 
 ```scala
      def foo[b <: sing.Boolean, c <: sing.Boolean](b: b, c: c): foo[b, c] = b.equal(c)
     type foo[b <: sing.Boolean, c <: sing.Boolean] = b#equal[c]
 ```
 
-今、singmethodである`foo`が、同じくsingmethodである`equal`を呼び出しています。
-
-引数のないsingmethodはしばしば_singvalue_と呼ばれます。
 
 
+## Kind Generalization は無い
 
-
-## meta-genericsは動かない
-
-metaな世界の`if`を作ることを考えます。まずフツーの世界で考えます。
+型レベルの世界の`if`を作ることを考えます。まずフツーの世界で考えます。
 
 ```scala
     def myIf[T](b: scala.Boolean, _then: => T, _else: => T): T
 ```
 
-これはpolymorphic-method(いわゆるgenerics)です。
-これをmetaな世界に移植します。by-name引数はひとまず無視して、
+これは polymorphic-method(いわゆる generics)です。
+これを型レベルの世界に移植します。By-name 引数はひとまず無視して、
 
 ```scala
     type metaIf[T, b <: sing.Boolean, _then <: T, _else <: T] <: T // ???
 ```
 
-これは、metaな世界のgenericsであると考えられます。しかし、これはうまく動きません。
-自分の経験によると、一般にmetaなgenericsはどんな形式であれ、うまく動かないようです。
+これは、型レベルの世界の generics であると考えられます。しかし、これはうまく動きません。
+型レベルの世界の generics はどんな形式であれ、うまく動かないようです。([SI-3443](https://issues.scala-lang.org/browse/SI-3443 "SI-3443") を参照)
 
-仕方ないので、Genericsもby-name引数もない世界(つまり、昔のJava)で`if`を考えます。
+仕方ないので、generics も by-name 引数もない世界(つまり、昔の Java)で`if`を考えます。
 フツーの世界:
 
 ```scala
@@ -131,8 +133,8 @@ metaな世界の`if`を作ることを考えます。まずフツーの世界で
     def myIf(b: scala.Boolean, _then: MyFunction0, _else: MyFunction0): MyFunction0
 ```
 
-by-name引数の代わりに、`MyFunction0`で代用します。戻り値型が`MyFunction0`なのは、`if`をネストする時に便利だからです。
-さて、これをmetaな世界に移植すると、
+By-name 引数の代わりに、`MyFunction0`で代用します。戻り値型が`MyFunction0`なのは、`if`をネストする時に便利だからです。
+さて、これを型レベルの世界に移植すると、
 
 ```scala
     package sing
@@ -144,16 +146,18 @@ by-name引数の代わりに、`MyFunction0`で代用します。戻り値型が
     type `if`[b <: sing.Boolean, _then: sing.Function0, _else: sing.Function0] <: sing.Function0
 ```
 
+これで問題なくなりました。
 
 
+## `sing.Any`
 
-## sing.Any
 
+### 型レベル`asInstanceOf`
 
-### meta-asInstanceOf
+型レベルの generics が無いので、いわゆるダウンキャスト･･･つまり型レベルの`asInstanceOf`が必要です。
+しかし`asInstanceOf`はそもそも generics です！ 
 
-Meta-genericsが無いので、いわゆるダウンキャストが必要です。
-つまり、metaな`asInstanceOf`を自前で実装しなければなりません。それが`sing.Any`の仕事になります:
+`sing.Any`が痛々しいトリックにより`asInstanceOf`を実現します:
 
 ```scala
     package sing
@@ -170,13 +174,14 @@ Meta-genericsが無いので、いわゆるダウンキャストが必要です�
     }
 ```
 
-これでダウンキャストを実装できました。
-metaな`isInstanceOf`は(可能ではあるものの)まだ実装されていません。
+型レベルの`isInstanceOf`は`sing.Any.is`として実験的に実装されています。
 
 
-### meta-this
+### 型レベル`this`
 
-metaな`this`参照も自前で初期化しないといけません。`self`という名前になっています:
+標準に`this.type`がありますが、型推論が`sing`が期待するようにならないので、こちらも自前で用意します。
+`self`という名前になっています:
+
 
 ```scala
     package sing
@@ -194,17 +199,16 @@ metaな`this`参照も自前で初期化しないといけません。`self`と�
 
 
 
+## 基本的な道具
 
-## Primitives
-
-Scalaはmetaな世界のprimitiveを用意してくれてないので、全て自前で実装します。
-`sing`の提供するprimitiveなmetatypeは:
+`sing`は Scala の基本的な型のいくつかを型レベルに移植して提供します:
 
 * `Boolean`
 * `Nat` (自然数型)
 * `Unit`
 * `FunctionN`
 * `TupleN`
+* などなど･･･
 
 `Nat`の実装として、`sing.nat.peano`と`sing.nat.dense`の二つが用意されています。
 前者は小さな数字、後者は大きな数字が得意です。
@@ -214,8 +218,9 @@ Scalaはmetaな世界のprimitiveを用意してくれてないので、全て�
 
 ## Singleton Types
 
-`sing`で提供される機能はほとんど全部、singmethodになっています。
-値の計算と共に、型も変化してゆきます:
+`sing`で提供される機能はほとんど全部、singmethod になっています。それは
+_Singleton_ 型システムをエミュレートするものです。
+項の計算と共に、型も変化してゆきます:
 
 ```scala
     def myAssert(a: sing.`true`) = ()
@@ -224,19 +229,27 @@ Scalaはmetaな世界のprimitiveを用意してくれてないので、全て�
         import sing.nat.peano.Literal._
         val i: _3 = _3
         val j: _5#minus[_2] = _5.minus(_2)
-        myAssert(i.equal(j)) // compile-time check
+        myAssert(i.equal(j)) // type-level check
     }
 ```
 
+項`_3`はそれ専用の型`_3`(同じ名前です)を持ちます。`i.equal(j)`もまた専用の型を持ちます。Concrete invocation `_5#minus[_2]` がそれを`true`に展開します。
+Singleton 型システムは `true`型を持つのはただ一つの項であることを保障します。そういうわけで実行時のチェックは不要になります。
 
+Singleton 型システムについての詳細は 
+
+* [HList in Haskell](http://homepages.cwi.nl/%7Eralf/HList/)
+* [Lightweight Dependent-type Programming](http://okmij.org/ftp/Computation/lightweight-dependent-typing.html)
+
+をご覧ください。
 
 
 ## フツーの世界との対話
 
 
-### unsing
+### `unsing`
 
-`sing.Any.unsing`によってsingな世界からフツーの世界へ抜け出すことができます:
+`sing.Any.unsing`によって`sing`の世界からフツーの世界へ抜け出すことができます:
 
 ```scala
     import sing.nat.peano.Literal._
@@ -250,7 +263,7 @@ Scalaはmetaな世界のprimitiveを用意してくれてないので、全て�
 
 ### Boxing
 
-フツーの型は、singな世界で使うために`sing.Box`を使って変換しないといけません:
+フツーの型は、`sing`の世界で使うために `sing.Box`を使って変換しないといけません:
 
 ```scala
     def testBox {
@@ -259,12 +272,12 @@ Scalaはmetaな世界のprimitiveを用意してくれてないので、全て�
     }
 ```
 
-残念ながらauto-boxingはありません。
+残念ながら _auto-boxing_ はありません。
 
 
 ### Lifting
 
-Boxingは面倒なので、metatypeに応じていくつかのショートカットがあります:
+Boxing は面倒なので、いくつかのショートカットがあります:
 
 ```scala
     def testLift {
@@ -280,7 +293,7 @@ Boxingは面倒なので、metatypeに応じていくつかのショートカッ
 
 ## Heterogeneous List
 
-`sing`のデータ構造は全てHeterogeneousです。型はそのまま保存されます。
+`sing`のデータ構造は全て _heterogeneous_ です。型はそのまま保存されます。
 例として`sing.List`を使ってみます:
 
 ```scala
@@ -303,25 +316,25 @@ Boxingは面倒なので、metatypeに応じていくつかのショートカッ
     }
 ```
 
-`add2`のような`sing.FunctionN`の実装をon-the-flyで作ることは出来ないので、いちいち定義しないといけません。
-また、`sing.List`のsingmethodは(たいてい)viewを返すことに注意してください。`force`で__canonical__なカタチに変換できます。
+`add2`のような`sing.FunctionN`の実装を on-the-fly で作ること(つまり`sing`なlambda)は出来ないので、いちいち定義しないといけません。
 
-[MetaScala]と違って、`sing`は`implicit`を使っていません。
-一般に、`implicit`は__modular__ではありません。小さなmethodから大きなmethodを組み立てるのが困難です。
+`sing.List`の singmethod は _view_ を返すことに注意してください。`force`で具体的な List に変換します。
+
+[MetaScala] と違って、`sing`は`implicit`を使っていません。
+一般に、`implicit`は __modular__ ではありません。小さな method から大きな method を組み立てるのが困難です。
 
 
 
 
 ## 計算モデル
 
-Metaprogramming in Scalaは:
+Scala の型レベルプログラミングは:
 
 * Pure(副作用なし)なオブジェクト指向です。(そんな言語今までありますか？)
-* metamehodへ渡す引数は、渡すまえに評価されます。by-name引数はありませんが、代わりに`sing.Function0`を使えます。
-* metaな`eq`はありません。型が同じかどうか判断することは出来ません。
-* metadependentな文脈ではメモ化されます。metamethodの呼び出しは、それが同じ式でありさえすれば、一度しか評価されません。
-* metavalueは、metadependentである時に限りlazyになります。
-* metadependentでないmetamethodの呼び出しの戻り値には、暗黙に`asXXX`が付加されます。
+* 実引数は、typemethod に渡すまえに評価されます。
+* 型レベルの`eq`を現実的なパフォーマンスで提供できません。
+* Typemethod 呼び出しはメモ化されます。
+* 貪欲です。Concrete invocation は前もって計算されます。
 
 フィボナッチ数の例:
 
@@ -346,48 +359,50 @@ Metaprogramming in Scalaは:
 ```
 
 これは`O(n^2)`になります。再帰呼び出し中の式のカタチが異なっており、メモ化されないからです。
-[C++ Template Metaprogramming]のAPPENDIX C.3.1を見てください。
+C++プログラマの方は [C++ Template Metaprogramming] の APPENDIX C.3.1 をご覧ください。
 
 
 
 
-## singの問題点
+## `sing`の問題点
 
 
 ### ユーザ定義型
 
-metaな`asInstanceOf`を`sing.Any.asXXX`で実装しましたが、これによって
-`sing`の利用者がmetatypeを作ることが不可能になりました。
-代わりに`sing.TupleN`や`sing.map`を駆使する必要があります。
+型レベルの`asInstanceOf`を`sing.Any.asXXX`で実装しましたが、これによって`sing`の利用者が
+kind を作ることが不可能になりました。代わりに`sing.TupleN`や`sing.map`を駆使する必要があります。
+
+
+### Assertion
+
+型レベルの assertion は実装できないと思われます。(実際には、コンパイラに意図的な
+stack-overflow を引き起こす方法がありますが、有用な情報をユーザに表示できません。)
+ただし、concrete invocation では`sing.Test.assertTrue`が使用できます。実装は上記の`myAssert`と同じです。
 
 
 ### 型安全性
 
-`sing.Any.asXXX`の不正な呼び出しはコンパイルエラーになりません(`Nothing`的なものを返す)。
-このため、型安全性が__少し__弱まっています。
+`sing.Any.asXXX`の不正な呼び出しはコンパイルエラーにならず、`Nothing`的なものを返します。
+`Nothing`は型レベルの`null`であり、`null`は災害です。
 
 
-### assertion
+### Boxing
 
-コンパイル時assertionは実装できないと思われます。
-(実際には、コンパイラに意図的なstack-overflowを引き起こす方法がありますが、有用な情報を
-ユーザに表示できません。)
-ただし、metadependentでない文脈では`sing.free.assert`が使用できます。
-実装は上記の`myAssert`と同じです。
+フツーの型を便利な機能(`eq`や`isInstanceOf`など)そのままに`sing`の世界へ変換することができません。
+理論的には可能ですが、パフォーマンスが現実的になりません。
 
 
 
-
-## 実装の注意点
+## 落とし穴
 
 
 ### 型が複雑になると遅くなる
 
-[C++ Template Metaprogramming]のAPPENDIX C.3.7を見てください。
-感覚的には`O(n^2)`です。これは深刻な欠陥かもしれません。(nsc/symtab/Types.scalaの`isGround`が膨大な回数呼ばれる)
+C++プログラマの方は [C++ Template Metaprogramming] の APPENDIX C.3.7 を見てください。
+感覚的には`O(n^2)`です。これは深刻な欠陥かもしれません。(nsc/symtab/Types.scala の`isGround`が膨大な回数呼ばれる。)
 
 
-### class内classを避ける
+### class 内 class を避ける
 
 ```scala
     class Outer[m <: sing.Nat](m: m) {
@@ -401,27 +416,25 @@ metaな`asInstanceOf`を`sing.Any.asXXX`で実装しましたが、これによ�
     }
 ```
 
-このようなカタチをしたクラスは、コンパイルがとても遅くなる場合があります。(nsc/symtab/Names.scalaの`equals`が遅いと思われる)
-面倒になりますが、object内classなら問題ないです。
+このようなカタチをしたクラスは、コンパイルがとても遅くなる場合があります。(nsc/symtab/Names.scala の`equals`が遅いと思われる。)
+面倒になりますが、object 内 class なら問題ないです。
 
 
-### case classは遅くない
+### `case class`は遅くない
 
-caseを付けてもコンパイル時間に影響しないようです。おかげでsingmethodを簡単に定義できます。
+`case`を付けてもコンパイル時間に影響しないようです。おかげで singmethod を簡単に定義できます。
 
 
-### metatypeに実装を書かない
+### Kind に実装を書かない
 
 ```scala
-    trait MyMetatype extends sing.Any {
+    trait MyKind extends sing.Any {
         type foo <: sing.Nat
         type bar = foo#plus[foo] // !!?
     }
 ```
 
-複雑な状況に限りますが、`bar`の呼び出しによって、コンパイラがクラッシュすることがあります。
-回避策は、実装専用の中間クラスを作ることです。(Javaと同じように)
-
+Kind に実装を書くと(ここでは`bar`が)間違った型を返すことがあります。回避策は、実装専用の中間クラスを作ることです。(Javaと同じように)
 
 
 

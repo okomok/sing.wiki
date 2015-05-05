@@ -390,7 +390,7 @@ The type-level programming in Scala is (as far as I know):
 
 * Pure(no-side effects) object-oriented. (Have you ever seen such a language?)
 * Actual parameters are fully evaluated before passed to a typemethod.
-* Type equality, that is, type-level `eq` is infeasible.
+* Type equality, that is, type-level `eq` is infeasible in practical performance.
 * A typemethod invocation is memoized.
 * Greedy; a concrete type is computed in advance.
 
