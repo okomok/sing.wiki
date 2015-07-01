@@ -146,7 +146,10 @@ Second, you might port it into the type-level world.
 This is considered as generics in the type-level world.
 
 Unfortunately, trivial unit-tests reveal this doesn't work at all.
-Any form of type-level generics seems not to work for now. See: [SI-3443](https://issues.scala-lang.org/browse/SI-3443 "SI-3443")
+Any form of type-level generics seems not to work for now. See:
+
+* [SI-3443](https://issues.scala-lang.org/browse/SI-3443 "SI-3443")
+* [SI-5294](https://issues.scala-lang.org/browse/SI-5294 "SI-5294") (being challenged)
 
 Now we have to go back to the start.
 Imagine you live in a world which has neither generics nor by-name parameters.
